@@ -1,6 +1,6 @@
 {
   "name": "KEY BLOCKER",
-  "description": "Blocks access to websites (as per keywords user specifies) to improve productivity.",
+  "description": "Block distracting websites in Chrome using keywords you choose.",
   "version": "2.0",
   "author": "Indranil Bhattacharya",
   "manifest_version": 3,
