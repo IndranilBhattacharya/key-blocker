@@ -31,7 +31,10 @@ export function createRule(type, input) {
   if (!url || url.username || url.password || /\s/.test(value)) return null;
 
   if (type === "site") return { type, value: hostname(url) };
-  const path = canonicalPath(url).replace(/\/+$/, "");
+  const pathname = canonicalPath(url);
+  let end = pathname.length;
+  while (end > 0 && pathname[end - 1] === "/") end--;
+  const path = pathname.slice(0, end);
   if (!path) return null;
   return { type, value: hostWithPort(url) + path };
 }

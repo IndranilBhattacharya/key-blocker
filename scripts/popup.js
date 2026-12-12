@@ -130,14 +130,12 @@ form.addEventListener("submit", async (event) => {
 });
 
 async function prepareTabButton() {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true }).catch(() => []);
   const url = webUrl(tab?.url);
   if (!url) return;
   const rule = createRule("site", url.href);
   if (!rule) return;
-  const fallbackImage = "/assets/images/earth-globe.png";
-  tabImage.addEventListener("error", () => { tabImage.src = fallbackImage; }, { once: true });
-  tabImage.src = tab.favIconUrl || fallbackImage;
+  tabImage.src = "/assets/images/earth-globe.png";
   tabButton.title = `Add ${rule.value} to your blocklist`;
   tabButton.setAttribute("aria-label", tabButton.title);
   tabButton.hidden = false;
@@ -145,11 +143,10 @@ async function prepareTabButton() {
 }
 
 renderPreview();
-void refreshList();
-void prepareTabButton().catch(() => {});
 chrome.extension.isAllowedIncognitoAccess((allowed) => {
   if (allowed) document.getElementById("incognitoMsg").remove();
 });
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === "sync" && ruleKeys.some((key) => key in changes)) void refreshList();
 });
+await Promise.all([refreshList(), prepareTabButton()]);

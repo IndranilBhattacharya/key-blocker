@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('./fonts.css');
 
 * {
   margin: 0;
@@ -34,7 +34,6 @@ body {
   border-radius: 50%;
   filter: blur(80px);
   opacity: 0.5;
-  animation: float 10s infinite ease-in-out alternate;
 }
 
 .orb-1 {
@@ -43,7 +42,6 @@ body {
   background: #3b82f6;
   top: -100px;
   left: -100px;
-  animation-delay: 0s;
 }
 
 .orb-2 {
@@ -52,7 +50,6 @@ body {
   background: #a855f7;
   bottom: 10%;
   right: 10%;
-  animation-delay: -3s;
 }
 
 .orb-3 {
@@ -62,7 +59,6 @@ body {
   top: 30%;
   left: 40%;
   opacity: 0.3;
-  animation-delay: -5s;
 }
 
 @keyframes float {
@@ -88,7 +84,6 @@ body {
   padding: 40px;
   text-align: center;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-  animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes slideUp {
@@ -100,19 +95,18 @@ body {
   width: 80px;
   height: 80px;
   margin: 0 auto 24px;
-  background: rgba(239, 68, 68, 0.1);
+  background: #3c2635;
   border-radius: 50%;
   display: flex;
   justify-content: center;
   align-items: center;
-  color: #ef4444;
+  color: #ff7979;
   box-shadow: 0 0 20px rgba(239, 68, 68, 0.2);
 }
 
 .shield-icon {
   width: 40px;
   height: 40px;
-  animation: pulse 2s infinite;
 }
 
 @keyframes pulse {
@@ -152,7 +146,7 @@ body {
   font-size: 0.9rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #64748b;
+  color: #a4b4cc;
   margin-bottom: 16px;
   font-weight: 600;
 }
@@ -181,20 +175,20 @@ body {
 }
 
 .key-badge {
-  background: rgba(59, 130, 246, 0.15);
+  background: #20355a;
   border: 1px solid rgba(59, 130, 246, 0.3);
-  color: #93c5fd;
+  color: #bfdbfe;
   padding: 8px 16px;
   border-radius: 12px;
   font-size: 0.95rem;
   font-weight: 500;
   display: flex;
   align-items: center;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease;
 }
 
 .key-badge:hover {
-  background: rgba(59, 130, 246, 0.25);
+  background: #284674;
 }
 
 .key-holder {
@@ -206,7 +200,7 @@ body {
 
 .back-btn {
   margin-top: 40px;
-  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
   color: white;
   border: none;
   padding: 14px 32px;
@@ -214,7 +208,7 @@ body {
   font-weight: 600;
   border-radius: 12px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
   box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.3);
 }
 
@@ -225,4 +219,32 @@ body {
 
 .back-btn:active {
   transform: translateY(1px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .glow-orb {
+    animation: float 10s infinite ease-in-out alternate;
+  }
+
+  .orb-2 {
+    animation-delay: -3s;
+  }
+
+  .orb-3 {
+    animation-delay: -5s;
+  }
+
+  .glass-card {
+    animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .shield-icon {
+    animation: pulse 2s infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .key-badge, .back-btn {
+    transition: none;
+  }
 }

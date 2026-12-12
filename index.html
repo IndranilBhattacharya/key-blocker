@@ -4,13 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Block distracting sites, sections, or URL keywords in Chrome." />
-    <!-- Single Consolidated Stylesheet -->
     <link rel="stylesheet" href="./styles/style.css" />
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
     <title>KEY BLOCKER</title>
   </head>
   <body>
-    <!-- Ambient glowing orbs -->
     <div class="ambient-background">
       <div class="glow-orb orb-1"></div>
       <div class="glow-orb orb-2"></div>
@@ -45,7 +42,7 @@
       </div>
       <p id="rulePreview" class="rule-preview"></p>
     </form>
-    <div id="ruleStatus" class="visually-hidden" role="status"></div>
+    <output id="ruleStatus" class="visually-hidden"></output>
     
     <div id="blackListDesc" class="list-desc-at-blocked">
       Blocklist
@@ -53,6 +50,6 @@
     
     <div id="blackListContainer" class="container-for-words"></div>
     
-    <script type="module" src="./scripts/script.js"></script>
+    <script type="module" src="./scripts/popup.js"></script>
   </body>
 </html>

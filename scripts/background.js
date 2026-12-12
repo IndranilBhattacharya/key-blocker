@@ -2,6 +2,7 @@ import { createRule, findMatches, readRules, sameRule } from "./rules.js";
 
 const extensionUrl = chrome.runtime.getURL("");
 const blockedUrl = chrome.runtime.getURL("key-blocked.html");
+const blockedFragmentUrl = `${blockedUrl}#`;
 const ruleKeys = ["blockedWords", "blockingRules"];
 const navigations = new Map();
 let ruleSnapshot;
@@ -25,20 +26,29 @@ function matchKey(tabId) {
   return `blockedTab:${tabId}`;
 }
 
-async function checkNavigation(tabId, navigation) {
-  if (navigations.get(tabId) !== navigation) return;
-  const rules = await getRules();
-  const matches = findMatches(navigation.url, rules);
-  if (!matches.length || navigations.get(tabId) !== navigation) return;
+function isLatest(tabId, navigation) {
+  return navigations.get(tabId) === navigation && navigation.nextUrl === undefined;
+}
+
+async function checkNavigation(tabId, navigation, url) {
+  const key = matchKey(tabId);
+  const matches = url.startsWith(extensionUrl) ? [] : findMatches(url, await getRules());
+  if (!isLatest(tabId, navigation)) return;
+  if (!matches.length) {
+    await chrome.storage.session.remove(key);
+    return;
+  }
 
   const token = crypto.randomUUID();
-  const key = matchKey(tabId);
-  await chrome.storage.session.set({ [key]: { token, matches } });
   let redirected = false;
   try {
+    await chrome.storage.session.set({ [key]: { token, matches } }).catch(async (error) => {
+      console.warn("Could not save block details", error);
+      await chrome.storage.session.remove(key).catch(() => {});
+    });
     const tab = await chrome.tabs.get(tabId);
-    if (navigations.get(tabId) === navigation && (tab.pendingUrl || tab.url) === navigation.url) {
-      await chrome.tabs.update(tabId, { url: `${blockedUrl}#${token}` });
+    if (isLatest(tabId, navigation) && (tab.pendingUrl || tab.url) === url) {
+      await chrome.tabs.update(tabId, { url: blockedFragmentUrl + token });
       redirected = true;
     }
   } finally {
@@ -46,25 +56,51 @@ async function checkNavigation(tabId, navigation) {
   }
 }
 
-chrome.tabs.onUpdated.addListener((tabId, { url }) => {
-  if (!url || url.startsWith(extensionUrl)) return;
-  const previous = navigations.get(tabId);
-  const navigation = { url };
-  navigation.work = (previous?.work ?? Promise.resolve())
-    .then(() => checkNavigation(tabId, navigation))
-    .catch((error) => console.warn("Could not block tab", error))
+function processNavigation(tabId, navigation, url) {
+  navigation.work = checkNavigation(tabId, navigation, url)
+    .catch((error) => console.warn("Could not check tab navigation", error))
     .finally(() => {
-      if (navigations.get(tabId) === navigation) navigations.delete(tabId);
+      if (navigations.get(tabId) !== navigation) return;
+      const nextUrl = navigation.nextUrl;
+      if (nextUrl === undefined) {
+        navigations.delete(tabId);
+        return;
+      }
+      navigation.nextUrl = undefined;
+      processNavigation(tabId, navigation, nextUrl);
     });
-  navigations.set(tabId, navigation);
-});
+}
 
-chrome.tabs.onRemoved.addListener((tabId) => {
+function queueNavigation(tabId, url) {
+  if (!url || url === blockedUrl || url.startsWith(blockedFragmentUrl)) return;
+  const pending = navigations.get(tabId);
+  if (pending) {
+    pending.nextUrl = url;
+    return;
+  }
+
+  const navigation = { nextUrl: undefined };
+  navigations.set(tabId, navigation);
+  processNavigation(tabId, navigation, url);
+}
+
+function releaseTab(tabId) {
   const navigation = navigations.get(tabId);
   navigations.delete(tabId);
   void (navigation?.work ?? Promise.resolve())
     .then(() => chrome.storage.session.remove(matchKey(tabId)))
     .catch((error) => console.warn("Could not clear tab match", error));
+}
+
+chrome.tabs.onUpdated.addListener((tabId, { url }) => queueNavigation(tabId, url));
+chrome.tabs.onRemoved.addListener(releaseTab);
+chrome.tabs.onReplaced.addListener((addedTabId, removedTabId) => {
+  releaseTab(removedTabId);
+  void chrome.tabs.get(addedTabId).then((tab) => {
+    if (!navigations.has(addedTabId)) queueNavigation(addedTabId, tab.pendingUrl || tab.url);
+  }).catch(() => {
+    // The replacement tab can close before Chrome returns it.
+  });
 });
 
 async function changeRule(action, rule) {
@@ -85,7 +121,7 @@ async function changeRule(action, rule) {
 }
 
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
-  if (sender.url !== chrome.runtime.getURL("index.html")) return;
+  if (sender.id !== chrome.runtime.id || sender.url !== chrome.runtime.getURL("index.html")) return;
   if (message?.action !== "add" && message?.action !== "remove") return;
   const { type, value } = message.rule ?? {};
   if (typeof value !== "string") return;
@@ -102,6 +138,10 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   return true;
 });
 
-void chrome.runtime.setUninstallURL(
-  "https://docs.google.com/forms/d/e/1FAIpQLSdR1FwGwYqUt1qeA6mdTcIZVbhh8PgCt1sKUEwJbBZzI7KgGw/viewform?usp=pp_url"
-).catch((error) => console.warn("Could not register uninstall feedback", error));
+chrome.runtime.onInstalled.addListener(() => {
+  void chrome.storage.local.remove("blockedKeys")
+    .catch((error) => console.warn("Could not clear legacy block details", error));
+  void chrome.runtime.setUninstallURL(
+    "https://docs.google.com/forms/d/e/1FAIpQLSdR1FwGwYqUt1qeA6mdTcIZVbhh8PgCt1sKUEwJbBZzI7KgGw/viewform?usp=pp_url"
+  ).catch((error) => console.warn("Could not register uninstall feedback", error));
+});
