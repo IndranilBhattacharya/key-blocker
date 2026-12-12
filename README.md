@@ -5,7 +5,7 @@
 <h1 align="center">Key Blocker</h1>
 
 <p align="center">
-  <strong>Block distracting websites by keyword in Chrome.</strong>
+  <strong>Block distracting sites, sections, or URL keywords in Chrome.</strong>
 </p>
 
 <p align="center">
@@ -38,14 +38,17 @@ Install [Key Blocker from the Chrome Web Store](https://chromewebstore.google.co
 
 | To… | In the extension popup |
 | :--- | :--- |
-| Block a domain or URL keyword | Type a keyword such as `example.com` and click **+**. |
-| Block the current page | Click the current tab’s icon in the top-right corner to add its URL. |
-| Remove a keyword | Click **×** next to the entry and type `confirm` when prompted. |
+| Block a keyword in a URL | Choose **Keyword**, enter a word, and check the preview before clicking **+**. |
+| Block a site and its subdomains | Choose **Site** and enter its domain, or click the current tab’s icon to add that site. |
+| Block one section of a site | Choose **Section** and enter a path such as `youtube.com/shorts`. |
+| Remove a rule | Click **×** next to the entry and type `confirm` when prompted. |
 
 To use Key Blocker in Incognito, open its **Details** page at `chrome://extensions` and enable **Allow in Incognito**.
 
 ## How blocking works
 
-Key Blocker checks the full URL when a tab’s URL changes. Matching ignores letter case and can occur anywhere in the URL, including the domain, path, or query string. For example, `example.com` also matches `https://another.example/?next=example.com`.
+Key Blocker checks rules when a tab’s URL changes. **Keyword** rules match anywhere in the URL, including its query string, and ignore letter case. Existing keyword rules keep the same behavior.
 
-A match redirects the tab to a block page that lists the matching keywords. The extension saves your blocklist in Chrome’s sync storage.
+**Site** rules match a domain and its subdomains. **Section** rules match a path and its descendants on the specified host. For example, `youtube.com/shorts` matches `youtube.com/shorts/123`, while `youtube.com/watch` stays available. Section paths are case-sensitive. Site and Section rules ignore query strings and fragments.
+
+A match sends the tab to a block page that lists its matching rules. Chrome Sync stores the blocklist if browser sync is enabled.

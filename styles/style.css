@@ -110,6 +110,10 @@ body {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
+.tab-icon-container[hidden], .list-desc-at-blocked[hidden] {
+  display: none;
+}
+
 .tab-icon-container img {
   width: 20px;
   height: 20px;
@@ -137,10 +141,58 @@ body {
 }
 
 /* Input form */
+#ruleForm {
+  position: relative;
+  z-index: 10;
+}
+
+.rule-types {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  border-radius: 11px;
+  margin: 14px 16px 0;
+  padding: 4px;
+  min-inline-size: 0;
+  background: rgba(15, 23, 42, 0.65);
+}
+
+.visually-hidden, .rule-types legend, .rule-types input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.rule-types label span {
+  display: block;
+  padding: 8px 4px;
+  border-radius: 7px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: #b7c6df;
+  cursor: pointer;
+}
+
+.rule-types input:checked + span {
+  color: #eff6ff;
+  background: #284b86;
+}
+
+.rule-types input:focus-visible + span,
+.tab-icon-container:focus-visible, .bttn:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+
 .form-container {
   display: flex;
   gap: 10px;
-  padding: 16px;
+  padding: 12px 16px 0;
   z-index: 10;
 }
 
@@ -192,6 +244,25 @@ body {
 
 .bttn:active {
   transform: translateY(0);
+}
+
+.bttn:disabled, .tab-icon-container:disabled {
+  opacity: 0.55;
+  cursor: default;
+  transform: none;
+}
+
+.rule-preview {
+  margin: 9px 16px 13px;
+  min-height: 28px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #b9c9e7;
 }
 
 /* List Description */
@@ -273,6 +344,18 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.word-type {
+  color: #a0bced;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+}
+
+.word-badge button, .word-type {
+  flex: none;
 }
 
 .word-badge button {

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Block distracting websites in Chrome using keywords you choose." />
+    <meta name="description" content="Block distracting sites, sections, or URL keywords in Chrome." />
     <!-- Single Consolidated Stylesheet -->
     <link rel="stylesheet" href="./styles/style.css" />
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
@@ -21,28 +21,38 @@
         <img alt="logo" height="24px" width="24px" src="./assets/logo/logo24.png" />
         <span class="extension-name"><strong>KEY BLOCKER</strong></span>
       </div>
-      <button class="tab-icon-container" type="button" id="activeTabIcon" title="Block this site">
-        <img alt="tab" height="20px" width="20px" id="tabIcon" />
+      <button class="tab-icon-container" type="button" id="activeTabIcon" aria-label="Block this site" title="Block this site" hidden>
+        <img alt="" height="20px" width="20px" id="tabIcon" />
       </button>
     </div>
     
     <div id="incognitoMsg" class="incognito-wran-msg">
-      <span class="material-icons">security</span><span>Please enable Incognito access for overall monitoring</span>
+      <span class="material-icons" aria-hidden="true">security</span><span>To block sites in Incognito, enable access in Chrome.</span>
     </div>
     
-    <div class="form-container">
-      <input type="text" class="form-control" id="keyWordInput" placeholder="Type a keyword to block..." />
-      <button type="button" class="bttn" id="addKeywords" title="Add to blacklist">
-        <span class="material-icons"> add </span>
-      </button>
-    </div>
+    <form id="ruleForm">
+      <fieldset class="rule-types">
+        <legend>Rule type</legend>
+        <label><input type="radio" name="ruleType" value="keyword" checked /><span>Keyword</span></label>
+        <label><input type="radio" name="ruleType" value="site" /><span>Site</span></label>
+        <label><input type="radio" name="ruleType" value="section" /><span>Section</span></label>
+      </fieldset>
+      <div class="form-container">
+        <input type="text" class="form-control" id="keyWordInput" aria-label="Rule to block" aria-describedby="rulePreview" autocomplete="off" spellcheck="false" />
+        <button type="submit" class="bttn" id="addKeywords" aria-label="Add rule" title="Add rule" disabled>
+          <span class="material-icons" aria-hidden="true">add</span>
+        </button>
+      </div>
+      <p id="rulePreview" class="rule-preview"></p>
+    </form>
+    <div id="ruleStatus" class="visually-hidden" role="status"></div>
     
     <div id="blackListDesc" class="list-desc-at-blocked">
-      Active Blocked Keywords
+      Blocklist
     </div>
     
     <div id="blackListContainer" class="container-for-words"></div>
     
-    <script src="./scripts/script.js"></script>
+    <script type="module" src="./scripts/script.js"></script>
   </body>
 </html>

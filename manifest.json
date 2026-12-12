@@ -1,9 +1,10 @@
 {
   "name": "Key Blocker",
-  "description": "Block distracting websites in Chrome using keywords you choose.",
-  "version": "2.0.1",
+  "description": "Block distracting sites, sections, or URL keywords in Chrome.",
+  "version": "2.1.0",
   "author": "Indranil Bhattacharya",
   "manifest_version": 3,
+  "minimum_chrome_version": "102",
   "action": {
     "default_popup": "index.html",
     "default_icon": "assets/logo/logo128.png"
@@ -19,7 +20,8 @@
   },
   "permissions": ["storage", "tabs", "unlimitedStorage"],
   "background": {
-    "service_worker": "scripts/background.js"
+    "service_worker": "scripts/background.js",
+    "type": "module"
   },
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'"
