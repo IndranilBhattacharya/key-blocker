@@ -37,7 +37,7 @@ To remove a rule, click **×** beside it and type `confirm`. To enable blocking 
 
 Key Blocker checks tab URLs in Chrome against your blocklist. Section paths are case-sensitive. Site and Section rules ignore query strings and fragments.
 
-The blocklist uses Chrome’s storage API and syncs to your signed-in browsers when Chrome Sync is enabled. The popup and block page use bundled fonts and icons.
+The blocklist uses Chrome’s storage API and syncs to your signed-in browsers when Chrome Sync is enabled. The popup and block page use bundled fonts and icons. Read the [privacy policy](PRIVACY.md) for details.
 
 ## Load from source
 
