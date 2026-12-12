@@ -141,7 +141,10 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
 chrome.runtime.onInstalled.addListener(() => {
   void chrome.storage.local.remove("blockedKeys")
     .catch((error) => console.warn("Could not clear legacy block details", error));
-  void chrome.runtime.setUninstallURL(
-    "https://docs.google.com/forms/d/e/1FAIpQLSdR1FwGwYqUt1qeA6mdTcIZVbhh8PgCt1sKUEwJbBZzI7KgGw/viewform?usp=pp_url"
-  ).catch((error) => console.warn("Could not register uninstall feedback", error));
+});
+
+// Clear the survey URL registered by earlier versions whenever the worker starts.
+chrome.runtime.setUninstallURL("", () => {
+  const error = chrome.runtime.lastError;
+  if (error) console.warn("Could not clear legacy uninstall URL", error.message);
 });

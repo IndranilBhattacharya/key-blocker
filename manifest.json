@@ -1,7 +1,7 @@
 {
   "name": "Key Blocker",
   "description": "Block distracting sites, sections, or URL keywords in Chrome.",
-  "version": "2.1.2",
+  "version": "2.1.3",
   "author": "Indranil Bhattacharya",
   "manifest_version": 3,
   "minimum_chrome_version": "102",
